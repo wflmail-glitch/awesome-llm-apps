@@ -15,7 +15,10 @@ mcp:
       # Pin the version (0.0.x, breaking changes are common), run headless so it
       # works on servers/containers without a display, and keep the browser
       # profile in memory so no cookies/logins persist between runs.
-      args: ["-y", "@playwright/mcp@0.0.87", "--headless", "--isolated"]
+      # --snapshot-mode none: actions return no page snapshot (in 0.0.87 the
+      # default only writes one to a .yml file and links it, which the LLM can't
+      # open). The agent calls browser_snapshot when it needs to see the page.
+      args: ["-y", "@playwright/mcp@0.0.87", "--headless", "--isolated", "--snapshot-mode", "none"]
 
 
 openai:

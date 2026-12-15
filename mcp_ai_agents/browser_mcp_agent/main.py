@@ -61,6 +61,11 @@ async def setup_agent():
             st.session_state.browser_agent = Agent(
                 name="browser",
                 instruction="""You are a helpful web browsing assistant that can interact with websites using playwright.
+                    - Browser actions do not return the page contents. Call browser_snapshot to read
+                      the current page and get element refs before clicking or typing, and again
+                      after an action when you need to see what changed
+                    - Each command starts without the previous conversation, but the browser stays
+                      on whatever page the last command left it on
                     - Navigate to websites and perform browser actions (click, scroll, type)
                     - Extract information from web pages 
                     - Take screenshots of page elements when useful
@@ -107,11 +112,14 @@ async def run_mcp_agent(message):
         if error:
             return error
         
-        # Generate response without recreating agents
-        # Switch use_history to False to reduce the passed context
+        # Generate response without recreating agents.
+        # use_history=False: page snapshots are large (tens of thousands of
+        # tokens), so carrying earlier commands' tool results forward would
+        # quickly overflow the context window. Each command starts fresh; the
+        # browser itself keeps its state between commands.
         result = await st.session_state.llm.generate_str(
-            message=message, 
-            request_params=RequestParams(use_history=True, maxTokens=10000)
+            message=message,
+            request_params=RequestParams(use_history=False, maxTokens=10000)
             )
         return result
     except Exception as e:
