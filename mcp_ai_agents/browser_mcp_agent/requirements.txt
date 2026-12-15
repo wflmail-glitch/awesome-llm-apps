@@ -1,3 +1,6 @@
 streamlit>=1.28.0
 mcp-agent>=0.0.14
+# mcp-agent declares mcp>=1.20 with no upper bound, but it imports
+# mcp.server.fastmcp, which was removed in mcp 2.x.
+mcp>=1.20.0,<2
 openai>=1.0.0

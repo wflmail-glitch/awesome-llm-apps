@@ -12,7 +12,10 @@ mcp:
   servers:
     playwright:
       command: "npx"
-      args: ["@playwright/mcp@latest"]
+      # Pin the version (0.0.x, breaking changes are common), run headless so it
+      # works on servers/containers without a display, and keep the browser
+      # profile in memory so no cookies/logins persist between runs.
+      args: ["-y", "@playwright/mcp@0.0.87", "--headless", "--isolated"]
 
 
 openai:
